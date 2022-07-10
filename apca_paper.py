@@ -4,17 +4,21 @@ import alpaca_trade_api as api
 import random
 import pandas as pd
 import env
+from typing import Type
 
 API_KEY = env.PAPER_API_KEY_ID
 API_SECRET = env.PAPER_API_SECRET_KEY
 BASE_URL = env.PAPER_API_ENDPOINT
+API_VERSION = 'v2'
 
 # instantiate rest api connection
-alpaca = api.REST(API_KEY, API_SECRET, BASE_URL)
+alpaca = api.REST(API_KEY, API_SECRET, api_version=API_VERSION, base_url=BASE_URL)
+
+print(f'\nAccount: \n{alpaca.get_account()}\n')
 
 # Fetch 1Minutes historical bars of Bitcoin
-def get_bars(ticker: Str):
-  bars = alpaca.get_crypto_bars(ticker, api.TimeFrame.Minute).df
+def get_bars(ticker: str, start_time: str = "2022-04-01", end_time: str = None) -> Type['DataFrame']:
+  bars = alpaca.get_crypto_bars(ticker, api.TimeFrame.Hour, start=start_time, end=end_time).df
   #print(bars)
   return bars
 
@@ -27,7 +31,7 @@ def get_bars_by_exchange(ticker: str, exchange: str):
   """
   bars = get_bars(ticker)
   filtered_bars = bars[bars.exchange == exchange]
-  print(filtered_bars)
+  print(f"\n---------\nFiltered Bars:\n{filtered_bars}\n--------------\n")
   return filtered_bars
 
 def create_market_order(ticker: str,
@@ -49,7 +53,7 @@ def create_market_order(ticker: str,
   order = alpaca.submit_order(ticker, qty, side, type, time_in_force, limit_price,
                            stop_price, client_order_id, extended_hours, order_class,
                            take_profit, stop_loss, trail_price, trail_percent, notional)
-  print(order)
+  print(f'\n------------\nYour Order Details:\n{order}\n----------------\n')
   return order 
 
 
@@ -90,16 +94,16 @@ def make_trade_decision(ticker: str, position: float, decision: bool, qty: float
   # CHECK IF WE SHOULD BUY
   if (position == 0) and (decision == True):
     # we buy one crypto
-    print("The gods have spoken")
-    print(f'Symbol: {ticker}  \nSide: BUY  \nQuantity: {qty}')
+    print("\n-----------\nThe gods have spoken")
+    print(f'Symbol: {ticker}  \nSide: BUY  \nQuantity: {qty}\n--------------\n')
 
     # submit market order
     create_market_order(ticker, qty=1, side='buy')
   # CHECK IS WE SHOULD SELL
   elif (position > 0) and (decision == False):
     # we sell one cryto
-    print('The gods have spoken')
-    print(f'Symbol: {ticker} \nSide: SELL \nQuantity: {qty}')
+    print('\n-----------\nThe gods have spoken')
+    print(f'Symbol: {ticker} \nSide: SELL \nQuantity: {qty}\n--------------\n')
       
     # submit market order
     create_market_order(ticker, qty=qty, side='sell')
@@ -117,7 +121,7 @@ def coin_flip_trade(ticker: str):
     print(f'\nHolding: {SYMBOL} = {position} \nGods: {gods_say_buy}')
 
     # make decision to buy or sell based on information provided.
-    make_trade_decision(ticker=SYMBOL, position=position, decision=gods_say_buy)
+    #make_trade_decision(ticker=SYMBOL, position=position, decision=gods_say_buy)
 
     print(f'\n-------\nLets wait for the gods to manifest again\n-----\n')
     print("*"*20)
