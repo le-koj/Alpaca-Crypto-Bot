@@ -17,8 +17,13 @@ alpaca = api.REST(API_KEY, API_SECRET, api_version=API_VERSION, base_url=BASE_UR
 print(f'\nAccount: \n{alpaca.get_account()}\n')
 
 # Fetch 1Minutes historical bars of Bitcoin
-def get_bars(ticker: str, start_time: str = "2022-04-01", end_time: str = None) -> Type['DataFrame']:
-  bars = alpaca.get_crypto_bars(ticker, api.TimeFrame.Hour, start=start_time, end=end_time).df
+def get_bars(ticker: str, start_time: str = "2022-04-01", end_time: str = None, min: int = None, hours: int = None) -> Type['DataFrame']:
+  if min:
+    bars = alpaca.get_crypto_bars(ticker, api.TimeFrame(min, api.TimeFrameUnit.Minute), start=start_time, end=end_time).df
+  elif hours:
+    bars = alpaca.get_crypto_bars(ticker, api.TimeFrame(hours, api.TimeFrameUnit.Hour), start=start_time, end=end_time).df
+  else:
+    bars = alpaca.get_crypto_bars(ticker, api.TimeFrame(30, api.TimeFrameUnit.Minute), start=start_time, end=end_time).df
   #print(bars)
   return bars
 
