@@ -1,5 +1,5 @@
 from websocket import create_connection
-import simplejson as json
+import json
 import env
 import pprint
 

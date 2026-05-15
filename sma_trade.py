@@ -32,8 +32,10 @@ def get_sma(series: Type['Series'], period: int) -> Type['Series']:
 
 # check whether w should buy (fast ma > slow ma)
 def get_signal(fast, slow):
-  print(f"\nFast {fast[-1]} \nSlow: {slow[-1]}")
-  return fast[-1] > slow[-1]
+  fast_latest = fast.iloc[-1]
+  slow_latest = slow.iloc[-1]
+  print(f"\nFast {fast_latest} \nSlow: {slow_latest}")
+  return fast_latest > slow_latest
 
 # Get up-to-date 1 minute data from alpaca and add the moving averages
 def get_sma_bars(ticker: str, exchange: str = 'CBSE') -> Type['DataFrame']:
@@ -71,7 +73,11 @@ def triple_sma_trade(ticker_bars: Type['DataFrame'], periods: list) -> bool:
         bool: returns true or false decision to buy
   """
   print("\n----------\nCalculating Triple SMA Trade Decision\n-------------\n")
-  return ticker_bars[f'SMA-{periods[0]}'][-1] > ticker_bars[f'SMA-{periods[1]}'][-1] > ticker_bars[f'SMA-{periods[2]}'][-1]
+  return (
+    ticker_bars[f'SMA-{periods[0]}'].iloc[-1]
+    > ticker_bars[f'SMA-{periods[1]}'].iloc[-1]
+    > ticker_bars[f'SMA-{periods[2]}'].iloc[-1]
+  )
 
 def sma_trade(ticker: str, trade_decision: bool):
   while True:
