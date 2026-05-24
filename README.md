@@ -31,15 +31,21 @@ PAPER_API_ENDPOINT = "https://paper-api.alpaca.markets"
 
 Keep credentials out of Git. `env.py` and `.env` are intentionally ignored.
 
+## SDK Notes
+
+This project now uses `alpaca-py` (the current Alpaca Python SDK) instead of legacy `alpaca-trade-api`.
+
+Crypto symbol helpers accept legacy symbols like `BTCUSD` and convert them internally to the `alpaca-py` format (`BTC/USD`) for market-data and order requests.
+
 ## Scripts
 
 | File | Purpose |
 | --- | --- |
-| `apca_paper.py` | Alpaca REST helper functions for account access, crypto bars, positions, and market orders. |
+| `apca_paper.py` | Alpaca helper functions built on `alpaca-py` for account access, crypto bars, positions, and order submission. |
 | `sma_trade.py` | Triple-SMA crypto trading loop for `BTCUSD`. This can submit orders when trade conditions are met. |
 | `sma_trade_list.py` | Scans a list of crypto tickers and reports SMA buy signals. |
-| `alpaca_stream.py` | Raw websocket subscription for Alpaca crypto trade data. |
-| `pt_stream.py` | Experimental Alpaca stream/pair-trade data synchronization example. |
+| `alpaca_stream.py` | `alpaca-py` crypto trade stream example for `BTC/USD`. |
+| `pt_stream.py` | Experimental `alpaca-py` pair-trade stream synchronization and execution example. |
 | `pair_trade.py` | Historical BTC/COIN spread analysis with Plotly charts. |
 | `ccxt_demo.py` | Alpaca CCXT demo using the configured paper credentials. |
 | `testbed/` | Scratch examples for async queues, requests, URL lists, and CSV analysis. |
@@ -58,7 +64,7 @@ Scan the configured crypto ticker list:
 python sma_trade_list.py
 ```
 
-Stream BTCUSD crypto trades:
+Stream BTC/USD crypto trades:
 
 ```bash
 python alpaca_stream.py

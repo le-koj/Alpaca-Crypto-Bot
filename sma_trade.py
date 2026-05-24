@@ -113,6 +113,7 @@ def execute_triple_sma_trade(ticker: str, periods: list):
 
 
 if __name__ == "__main__":
+  apca.verify_paper_credentials()
   #get_pause()
   #get_sma_bars(ticker='BTCUSD')
   #bars = apca.get_bars_by_exchange(ticker='BTCUSD', exchange='CBSE')

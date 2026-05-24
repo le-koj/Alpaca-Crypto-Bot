@@ -1,20 +1,18 @@
-from websocket import create_connection
-import json
+from pprint import pprint
+
+from alpaca.data.live import CryptoDataStream
 import env
-import pprint
 
-# create connection to websocket
-uri = 'wss://stream.data.alpaca.markets/v1beta1/crypto?exchanges=CBSE'
-socket_conn = create_connection(uri)
+SYMBOL = "BTC/USD"
 
-print(socket_conn.status)
+crypto_stream = CryptoDataStream(env.PAPER_API_KEY_ID, env.PAPER_API_SECRET_KEY)
 
-# authenticate with the server
-auth_message = {"action":"auth", "key": env.PAPER_API_KEY_ID, "secret": env.PAPER_API_SECRET_KEY}
-socket_conn.send(json.dumps(auth_message))
 
-subscription = {"action":"subscribe","trades":["BTCUSD"]}
-socket_conn.send(json.dumps(subscription))
-while True:
-    data = json.loads(socket_conn.recv())
-    pprint.pprint(data[0])
+async def on_trade(trade):
+  """Print BTC/USD trade updates from Alpaca's crypto stream."""
+  pprint(trade)
+
+
+if __name__ == "__main__":
+  crypto_stream.subscribe_trades(on_trade, SYMBOL)
+  crypto_stream.run()
